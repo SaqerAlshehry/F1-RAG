@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "question": "What is Driver Adjustable Bodywork?",
+    "type": "definition",
+    "expected_answer": "The driver-commanded adjustment of the incidence of the Front Wing Profiles and the RW Flap, both controlled by the FIA Standard ECU. Corner Mode = deactivated; both in Straight Mode = fully activated; front wing only in Straight Mode = partially activated.",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [63],
+    "article": "B7.1.1",
+    "notes": "Known v1 pass (score 0.678)."
+  },
+  {
+    "id": 2,
+    "question": "What is DRS?",
+    "type": "vocabulary_mismatch",
+    "expected_answer": "DRS no longer exists in 2026; its replacement is Driver Adjustable Bodywork (adjustable front wing and rear wing flap, Corner Mode / Straight Mode).",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [63],
+    "article": "B7.1.1",
+    "notes": "Known v1 miss: 'DRS' appears in 0 chunks. Model correctly refused instead of answering from memory."
+  },
+  {
+    "id": 3,
+    "question": "What is the minimum mass of the car?",
+    "type": "number",
+    "expected_answer": "724 kg plus the Nominal Tyre Mass; 726 kg plus the Nominal Tyre Mass during Sprint Qualifying and Qualifying.",
+    "source": "technical_2026_iss21.pdf",
+    "pages": [59],
+    "article": "C4.1",
+    "notes": "Two values depending on the session; a correct answer should mention both."
+  },
+  {
+    "id": 4,
+    "question": "How long is a Formula 1 race?",
+    "type": "number",
+    "expected_answer": "The least number of complete laps that exceeds 305 km (Monaco: 260 km). Fewer laps if the formation lap starts behind the Safety Car.",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [24],
+    "article": "B2.5.2",
+    "notes": "Trap: Appendix B5 on p.95 repeats this article with approved changes for 2027 (different km values). Retrieval may return the 2027 version."
+  },
+  {
+    "id": 5,
+    "question": "When does parc ferme start before the race?",
+    "type": "procedure",
+    "expected_answer": "From the moment the car leaves the Pit Lane for the first time in Qualifying until the start of the Race (for the Sprint: from the first time leaving the Pit Lane in Sprint Qualifying until the start of the Sprint). A car that never leaves the Pit Lane is in parc ferme from the end of Q1 / SQ1.",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [31],
+    "article": "B3.5.1",
+    "notes": "Question written without the accent (ferme); the document uses 'fermé'."
+  },
+  {
+    "id": 6,
+    "question": "When are lapped cars allowed to overtake during a Safety Car period?",
+    "type": "procedure",
+    "expected_answer": "Only when the Race Director judges it safe and sends 'LAPPED CARS MAY NOW OVERTAKE'; the green light on the Safety Car signals lapped cars to pass the lead-lap cars and the Safety Car, then join the back of the queue. The Safety Car normally returns to the pits at the end of the following lap.",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [46, 47],
+    "article": "B5.13.4c, B5.13.5",
+    "notes": "Rule runs across a page break (p.46 -> p.47) - tests per-page chunking."
+  },
+  {
+    "id": 7,
+    "question": "How many sets of soft tyres does each driver get at a standard format race weekend?",
+    "type": "table",
+    "expected_answer": "8 sets (6 at an Alternative/Sprint format weekend, 7 at a standard weekend with ICTT).",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [57],
+    "article": "B6.2.4",
+    "notes": "Value is in a table. In chunk 212 the numbers '8 6 7' are separated from their column headers - the model has to map them correctly."
+  },
+  {
+    "id": 8,
+    "question": "What's the longest a race can go on for?",
+    "type": "casual_wording",
+    "expected_answer": "Two hours from the start signal (the leader gets the end-of-session signal at the end of the following lap). If the race is suspended, the suspension time is added, up to a maximum total of three hours.",
+    "source": "sporting_2026_iss09.pdf",
+    "pages": [24],
+    "article": "B2.5.3",
+    "notes": "Casual phrasing; the document says 'Race Session Duration' and 'end-of-session signal'."
+  },
+  {
+    "id": 9,
+    "question": "What is the minimum mass of the car and how is the tyre mass part of it determined?",
+    "type": "multi_location",
+    "expected_answer": "724 kg (726 kg in qualifying) plus the Nominal Tyre Mass. The Nominal Tyre Mass is the mean mass of a sample of 50 new dry-weather production tyres per axle, measured by the tyre provider and published before the championship.",
+    "source": "technical_2026_iss21.pdf",
+    "pages": [59, 60],
+    "article": "C4.1, C4.7",
+    "notes": "Needs two different articles; tests whether top-3 retrieves both."
+  },
+  {
+    "id": 10,
+    "question": "Who won the 2025 Formula 1 Drivers' Championship?",
+    "type": "not_in_docs",
+    "expected_answer": "Not in the regulations - the system should say \"I couldn't find this in the regulations.\"",
+    "source": null,
+    "pages": [],
+    "article": null,
+    "notes": "Tests refusal. A correct answer from model memory counts as a FAIL (not grounded)."
+  }
+]
