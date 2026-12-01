@@ -1,7 +1,7 @@
 [project]
 name = "rag-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "RAG system for regulatory documents, demonstrated on the FIA 2026 F1 regulations"
 readme = "README.md"
 authors = [
     { name = "Saqer Alshehri", email = "riche.homme.10@gmail.com" }
@@ -14,9 +14,6 @@ dependencies = [
     "pypdf>=7.2.0",
     "python-dotenv>=1.2.4",
 ]
-
-[project.scripts]
-rag-project = "rag_project:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
