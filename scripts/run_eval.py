@@ -1,0 +1,153 @@
+"""Evaluate the RAG pipeline on data/test_questions.json.
+
+Usage:
+    uv run scripts/run_eval.py
+
+Writes one JSON file per run to results/ with the run settings,
+a row per question, and the totals.
+"""
+
+import json
+import re
+import subprocess
+import time
+from datetime import datetime
+
+from rag_project.config import CHAT_MODEL, CHUNK_OVERLAP, CHUNK_SIZE, DATA, EMBED_MODEL, ROOT, TOP_K
+from rag_project.generate import generate
+from rag_project.retrieve import search
+
+RUN_LABEL = "v1-baseline"
+TEST_SET_VERSION = "v1 (10 questions, 2026-12-01)"
+QUESTIONS_FILE = DATA / "test_questions.json"
+RESULTS_DIR = ROOT / "results"
+REFUSAL = "I couldn't find this in the regulations."
+
+
+def load_questions():
+    with open(QUESTIONS_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def is_hit(results, q):
+    """Return True if a retrieved chunk is from the expected source and page.
+
+    Returns None for questions with no expected source (the model must refuse).
+    """
+    if q["source"] is None:
+        return None
+    for score, chunk in results:
+        # Chunk pages are stored as strings, test pages as ints.
+        if chunk["source"] == q["source"] and int(chunk["page"]) in q["pages"]:
+            return True
+    return False
+
+
+def check_citations(text, k):
+    """Return True if every [n] citation refers to one of the k passages."""
+    numbers = re.findall(r"\[(\d+)\]", text)
+    return all(1 <= int(n) <= k for n in numbers)
+
+
+def is_refusal(text):
+    return text.strip() == REFUSAL
+
+
+def score_question(q):
+    start = time.perf_counter()
+    results = search(q["question"], TOP_K)
+    response = generate(q["question"], results)
+    seconds = time.perf_counter() - start
+
+    text = response.output_text
+    refused = is_refusal(text)
+    must_refuse = q["source"] is None
+
+    return {
+        "id": q["id"],
+        "type": q["type"],
+        "question": q["question"],
+        "hit": is_hit(results, q),
+        "retrieved": [f"{c['source']} p.{c['page']} ({s:.3f})" for s, c in results],
+        "citations_ok": check_citations(text, TOP_K),
+        "refused": refused,
+        "refusal_ok": refused == must_refuse,
+        "input_tokens": response.usage.input_tokens,
+        "output_tokens": response.usage.output_tokens,
+        "seconds": round(seconds, 2),
+        "answer": text,
+    }
+
+
+def git_commit():
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT)
+        return out.stdout.strip() or "unknown"
+    except FileNotFoundError:
+        return "unknown"
+
+
+def p90(values):
+    """Nearest-rank 90th percentile."""
+    ordered = sorted(values)
+    return ordered[round(0.9 * (len(ordered) - 1))]
+
+
+def summarize(rows):
+    hits = [r["hit"] for r in rows if r["hit"] is not None]
+    return {
+        "hit_at_3": f"{sum(hits)}/{len(hits)}",
+        "citations_ok": f"{sum(r['citations_ok'] for r in rows)}/{len(rows)}",
+        "refusal_ok": f"{sum(r['refusal_ok'] for r in rows)}/{len(rows)}",
+        "avg_input_tokens": round(sum(r["input_tokens"] for r in rows) / len(rows)),
+        "avg_output_tokens": round(sum(r["output_tokens"] for r in rows) / len(rows)),
+        "p90_seconds": p90([r["seconds"] for r in rows]),
+    }
+
+
+def settings():
+    return {
+        "label": RUN_LABEL,
+        "date": datetime.now().isoformat(timespec="seconds"),
+        "commit": git_commit(),
+        "test_set": TEST_SET_VERSION,
+        "chat_model": CHAT_MODEL,
+        "embed_model": EMBED_MODEL,
+        "top_k": TOP_K,
+        "chunk_size": CHUNK_SIZE,
+        "chunk_overlap": CHUNK_OVERLAP,
+    }
+
+
+def print_table(rows, totals):
+    def mark(value):
+        return "-" if value is None else ("✅" if value else "❌")
+
+    print(f"\n{'Q':>3} {'hit':>5} {'cite':>5} {'refuse':>7} {'tokens':>7} {'sec':>5}")
+    for r in rows:
+        tokens = r["input_tokens"] + r["output_tokens"]
+        print(f"{r['id']:>3} {mark(r['hit']):>5} {mark(r['citations_ok']):>5} "
+              f"{mark(r['refusal_ok']):>7} {tokens:>7} {r['seconds']:>5}")
+    print("\nTotals:", totals)
+
+
+def run_eval():
+    rows = []
+    for q in load_questions():
+        print(f"Q{q['id']}: {q['question']}")
+        rows.append(score_question(q))
+
+    totals = summarize(rows)
+    run = {"settings": settings(), "totals": totals, "rows": rows}
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+    out_file = RESULTS_DIR / f"eval_{RUN_LABEL}_{datetime.now():%Y-%m-%d_%H%M}.json"
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(run, f, indent=2, ensure_ascii=False)
+
+    print_table(rows, totals)
+    print("Saved:", out_file.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    run_eval()

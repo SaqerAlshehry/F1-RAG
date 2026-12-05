@@ -15,15 +15,19 @@ def build_context(results):
     return context
 
 
-def answer(question, k=TOP_K):
-    results = search(question, k)
+def generate(question, results):
+    """Call the chat model with the retrieved passages and return the full response."""
     context = build_context(results)
-
-    response = client.responses.create(
+    return client.responses.create(
         model=CHAT_MODEL,
         instructions=INSTRUCTIONS,
         input=f"Passages:\n{context}\nQuestion: {question}",
     )
+
+
+def answer(question, k=TOP_K):
+    results = search(question, k)
+    response = generate(question, results)
 
     # Sources come from retrieval, never from the model.
     sources = []

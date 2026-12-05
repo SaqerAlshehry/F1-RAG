@@ -1,0 +1,203 @@
+{
+  "settings": {
+    "label": "v1-baseline",
+    "date": "2026-12-05T18:45:26",
+    "commit": "ebeab64",
+    "test_set": "v1 (10 questions, 2026-12-01)",
+    "chat_model": "gpt-5.4-mini-2026-03-17",
+    "embed_model": "text-embedding-3-small",
+    "top_k": 3,
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "totals": {
+    "hit_at_3": "8/9",
+    "citations_ok": "10/10",
+    "refusal_ok": "9/10",
+    "avg_input_tokens": 807,
+    "avg_output_tokens": 45,
+    "p90_seconds": 3.84
+  },
+  "rows": [
+    {
+      "id": 1,
+      "type": "definition",
+      "question": "What is Driver Adjustable Bodywork?",
+      "hit": true,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.63 (0.678)",
+        "sporting_2026_iss09.pdf p.63 (0.647)",
+        "sporting_2026_iss09.pdf p.63 (0.547)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 673,
+      "output_tokens": 37,
+      "seconds": 8.86,
+      "answer": "Driver Adjustable Bodywork is the permitted adjustment of the incidence of the Front Wing Profiles and the RW Flap, both controlled by the FIA Standard ECU. [1]"
+    },
+    {
+      "id": 2,
+      "type": "vocabulary_mismatch",
+      "question": "What is DRS?",
+      "hit": false,
+      "retrieved": [
+        "technical_2026_iss21.pdf p.180 (0.415)",
+        "technical_2026_iss21.pdf p.77 (0.390)",
+        "technical_2026_iss21.pdf p.102 (0.383)"
+      ],
+      "citations_ok": true,
+      "refused": true,
+      "refusal_ok": false,
+      "input_tokens": 835,
+      "output_tokens": 12,
+      "seconds": 3.84,
+      "answer": "I couldn't find this in the regulations."
+    },
+    {
+      "id": 3,
+      "type": "number",
+      "question": "What is the minimum mass of the car?",
+      "hit": true,
+      "retrieved": [
+        "technical_2026_iss21.pdf p.59 (0.636)",
+        "technical_2026_iss21.pdf p.59 (0.552)",
+        "technical_2026_iss21.pdf p.60 (0.523)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 869,
+      "output_tokens": 48,
+      "seconds": 2.87,
+      "answer": "During Sprint Qualifying and Qualifying, the minimum mass is 726 kg plus the Nominal Tyre Mass; in all other sessions, it is 724 kg plus the Nominal Tyre Mass. [1]"
+    },
+    {
+      "id": 4,
+      "type": "number",
+      "question": "How long is a Formula 1 race?",
+      "hit": true,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.24 (0.599)",
+        "sporting_2026_iss09.pdf p.26 (0.580)",
+        "sporting_2026_iss09.pdf p.22 (0.567)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 862,
+      "output_tokens": 41,
+      "seconds": 2.86,
+      "answer": "The race distance is the least number of complete laps that exceeds 305 km, except Monaco, where it is the least number of complete laps that exceeds 260 km. [1]"
+    },
+    {
+      "id": 5,
+      "type": "procedure",
+      "question": "When does parc ferme start before the race?",
+      "hit": true,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.32 (0.527)",
+        "sporting_2026_iss09.pdf p.32 (0.522)",
+        "sporting_2026_iss09.pdf p.31 (0.521)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 820,
+      "output_tokens": 44,
+      "seconds": 2.87,
+      "answer": "Before the Race, each F1 Car is deemed to be in parc fermé from the time it leaves the Pit Lane for the first time during Qualifying until the start of the Race. [3]"
+    },
+    {
+      "id": 6,
+      "type": "procedure",
+      "question": "When are lapped cars allowed to overtake during a Safety Car period?",
+      "hit": true,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.47 (0.717)",
+        "sporting_2026_iss09.pdf p.46 (0.716)",
+        "sporting_2026_iss09.pdf p.46 (0.703)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 824,
+      "output_tokens": 101,
+      "seconds": 2.87,
+      "answer": "Lapped cars may overtake during a Safety Car period when the Race Director decides it is safe to do so and sends the message “LAPPED CARS MAY NOW OVERTAKE”; the Safety Car’s green light is then illuminated for those cars [3]. It only applies to cars that were lapped at the time they crossed the Control Line at the end of the lap in which they passed the first safety car line for the second time after the Safety Car was deployed [2]."
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "question": "How many sets of soft tyres does each driver get at a standard format race weekend?",
+      "hit": true,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.57 (0.682)",
+        "sporting_2026_iss09.pdf p.58 (0.619)",
+        "sporting_2026_iss09.pdf p.60 (0.612)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 817,
+      "output_tokens": 22,
+      "seconds": 2.36,
+      "answer": "Each driver gets 8 sets of soft tyres at a standard format competition. [1]"
+    },
+    {
+      "id": 8,
+      "type": "casual_wording",
+      "question": "What's the longest a race can go on for?",
+      "hit": true,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.95 (0.532)",
+        "sporting_2026_iss09.pdf p.24 (0.484)",
+        "sporting_2026_iss09.pdf p.24 (0.481)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 723,
+      "output_tokens": 35,
+      "seconds": 2.65,
+      "answer": "The maximum total Race duration is three hours if the Race is suspended; otherwise the end-of-session rules apply after two hours. [2] [1]"
+    },
+    {
+      "id": 9,
+      "type": "multi_location",
+      "question": "What is the minimum mass of the car and how is the tyre mass part of it determined?",
+      "hit": true,
+      "retrieved": [
+        "technical_2026_iss21.pdf p.59 (0.644)",
+        "technical_2026_iss21.pdf p.59 (0.576)",
+        "technical_2026_iss21.pdf p.60 (0.554)"
+      ],
+      "citations_ok": true,
+      "refused": false,
+      "refusal_ok": true,
+      "input_tokens": 826,
+      "output_tokens": 100,
+      "seconds": 2.6,
+      "answer": "During Sprint Qualifying and Qualifying, the minimum mass is 726 kg plus the Nominal Tyre Mass; in all other sessions, it is 724 kg plus the Nominal Tyre Mass. [1] The Nominal Tyre Mass is determined by measuring new, production, dry-weather tyres, published by the tyre provider after the final day of TCC opportunity before the Championship, as the mean mass of a sample of 50 tyres per axle. [3]"
+    },
+    {
+      "id": 10,
+      "type": "not_in_docs",
+      "question": "Who won the 2025 Formula 1 Drivers' Championship?",
+      "hit": null,
+      "retrieved": [
+        "sporting_2026_iss09.pdf p.11 (0.451)",
+        "sporting_2026_iss09.pdf p.24 (0.450)",
+        "sporting_2026_iss09.pdf p.26 (0.448)"
+      ],
+      "citations_ok": true,
+      "refused": true,
+      "refusal_ok": true,
+      "input_tokens": 818,
+      "output_tokens": 12,
+      "seconds": 2.29,
+      "answer": "I couldn't find this in the regulations."
+    }
+  ]
+}
