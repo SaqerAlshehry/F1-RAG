@@ -12,3 +12,4 @@ wheels/
 
 
 data/embeddings.npy
+.DS_Store
