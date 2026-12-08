@@ -64,12 +64,15 @@ src/rag_project/
   index.py                     embed chunks
   retrieve.py                  search()
   generate.py                  build_context() + generate() + answer()
+  judge.py                     AI judge: correct + supported per answer
 scripts/
   build_index.py               build chunks.json + embeddings.npy
   ask.py                       interactive question answering
   run_eval.py                  run the evaluation set and save the results
+  rejudge.py                   re-score saved answers to check the judge's consistency
 results/
   eval_*.json                  one file per evaluation run
+  rejudge_*.json               one file per consistency check
 ```
 
 ## Setup
@@ -79,7 +82,7 @@ Requires Python 3.14+ and [uv](https://docs.astral.sh/uv/).
 ```bash
 git clone https://github.com/SaqerAlshehry/F1-RAG.git
 cd F1-RAG
-cp .env.example .env          # then add your OpenAI API key
+cp .env.example .env          # add your OpenAI key (and an Anthropic key for the evaluation judge)
 uv run scripts/build_index.py # one-time: builds the index (~250k tokens, about $0.005)
 uv run scripts/ask.py
 uv run scripts/run_eval.py    # optional: score the system on the evaluation set
@@ -89,7 +92,7 @@ uv run scripts/run_eval.py    # optional: score the system on the evaluation set
 
 ### Test set
 
-`data/test_questions.json` has 10 questions, each with an expected answer, the source page(s) and a type. They cover different kinds of difficulty on purpose:
+`data/test_questions.json` has 10 questions, each with a reference answer, a list of **core facts** (what an answer must contain to count as correct), the source page(s) and a type. They cover different kinds of difficulty on purpose:
 
 | Type | Example | What it tests |
 |---|---|---|
@@ -109,26 +112,46 @@ uv run scripts/run_eval.py    # optional: score the system on the evaluation set
 | Metric | How it is measured |
 |---|---|
 | **Retrieval hit@3** | A top-3 chunk comes from the expected document and page. The "not in the documents" question has no page and is excluded. |
+| **Answer correct** | AI judge: the answer states every core fact and contradicts nothing in the reference answer. |
+| **Answer supported** | AI judge: every claim in the answer is found in the retrieved passages. |
 | **Citations valid** | Every `[n]` in the answer refers to one of the passages provided. |
 | **Refusal correct** | The exact refusal message for the out-of-scope question, and no refusal for answerable ones. |
 | **Tokens per question** | Input and output tokens from the API response. |
 | **Latency (P90)** | Retrieval + generation time; 90% of questions finish within this time. |
 
-Each run is saved to `results/` with its settings (commit, models, top-k, chunk size, test-set version), so runs can be compared one change at a time.
+Retrieval, citations and refusals are checked by code. Only the two answer metrics, which need judgment, use the AI judge.
+
+Each run is saved to `results/` with its settings (commit, models, top-k, chunk size, test-set version, judge model and prompt version), so runs can be compared one change at a time.
+
+### AI judge
+
+`src/rag_project/judge.py` scores each answer with **Claude Haiku 5.5**, a different model family from the generator, to avoid a model favouring its own answers. The judge receives the question, the reference answer, the core facts, the retrieved passages and the answer, and returns a short reason followed by the two 0/1 scores (structured output). The rubric in the prompt includes an example for each score.
+
+- Questions the system must refuse are scored by code, not the judge; a refused answerable question counts as incorrect without a judge call.
+- The judge runs after the latency timer, so latency measures the system, not the evaluation.
+- The judge model does not accept a temperature setting, so consistency is checked instead: `scripts/rejudge.py` re-scores the saved answers of a run without calling the generator, and reports any verdict that changed.
+- Before the judge was fixed as `judge-v1`, its verdicts were checked by hand. One check led to a rubric change: a core fact for Q9 described *who* measures the tyres, which the question doesn't ask, and was removed (test set v2.1).
 
 ### Results
+
+Baseline (v1), scored with `judge-v1`:
 
 | Metric | Result |
 |---|---|
 | Retrieval hit@3 | **8 / 9** |
+| Answer correct | **7 / 9** |
+| Answer supported | **8 / 8** |
 | Citations valid | **10 / 10** |
 | Refusal correct | **9 / 10** |
-| Tokens per question | ~807 input + ~45 output |
-| Latency P90 | 3.8 s |
+| Tokens per question | ~807 input + ~51 output |
+| Latency P90 | 4.0 s |
+| Judge consistency (re-scored) | **10 / 10** same verdict |
 
-The single retrieval miss is the vocabulary-mismatch question ("What is DRS?"). The system refuses instead of answering from memory, which keeps it safe, but the answer does exist in the documents, so it also counts as an incorrect refusal.
+- **"What is DRS?"** is the only retrieval miss. The system refuses instead of answering from memory, which keeps it safe, but the answer does exist in the documents, so it counts as incorrect and as a wrong refusal.
+- **Lapped cars under the Safety Car** retrieves the right pages but the answer leaves out a core fact (lapped cars rejoin at the back of the queue). Retrieval worked; generation was incomplete.
+- No answer contained a claim that the passages don't support.
 
-Full run: [`results/eval_v1-baseline_2026-12-05_1845.json`](results/eval_v1-baseline_2026-12-05_1845.json)
+Full runs: [`results/eval_v1-baseline_2026-12-08_2008.json`](results/eval_v1-baseline_2026-12-08_2008.json) · consistency check: [`results/rejudge_eval_v1-baseline_2026-12-08_2008_2026-12-08_2019.json`](results/rejudge_eval_v1-baseline_2026-12-08_2008_2026-12-08_2019.json) · first run without the judge: [`results/eval_v1-baseline_2026-12-05_1845.json`](results/eval_v1-baseline_2026-12-05_1845.json)
 
 ## Known limitations
 
@@ -136,4 +159,6 @@ Full run: [`results/eval_v1-baseline_2026-12-05_1845.json`](results/eval_v1-base
 - **Version trap.** An appendix repeats some articles with approved changes for **2027**, so retrieval can return the wrong year's rule (seen in the evaluation: the 2027 version of the race-duration article ranked first).
 - **Page-break splits.** Chunking per page cuts rules that continue onto the next page.
 - **Tables.** Text extraction keeps table values but separates them from their column headers, so table answers can be incomplete.
-- **Answer quality is not scored automatically.** The metrics above check retrieval, citations and refusals; whether the answer text is complete and correct is checked by reading it.
+- **Small test set.** With 10 questions, only large differences between versions are meaningful; changes are judged per question, not only by the totals.
+- **One judge.** Answer scores come from a single model with a written rubric. Its scores were spot-checked by hand, but its written reasons are not always exact.
+- **Generator sampling.** The generator runs with default sampling, so answers can vary slightly between runs.
