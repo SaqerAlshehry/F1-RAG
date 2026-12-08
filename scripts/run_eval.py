@@ -15,10 +15,11 @@ from datetime import datetime
 
 from rag_project.config import CHAT_MODEL, CHUNK_OVERLAP, CHUNK_SIZE, DATA, EMBED_MODEL, ROOT, TOP_K
 from rag_project.generate import generate
+from rag_project.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, JUDGE_SAMPLING, judge_answer
 from rag_project.retrieve import search
 
 RUN_LABEL = "v1-baseline"
-TEST_SET_VERSION = "v1 (10 questions, 2026-12-01)"
+TEST_SET_VERSION = "v2.1 (10 questions + core_facts, 2026-12-08)"
 QUESTIONS_FILE = DATA / "test_questions.json"
 RESULTS_DIR = ROOT / "results"
 REFUSAL = "I couldn't find this in the regulations."
@@ -53,6 +54,15 @@ def is_refusal(text):
     return text.strip() == REFUSAL
 
 
+def judge(q, results, text, refused, must_refuse):
+    """Score content with the AI judge, skipping cases code already decides."""
+    if must_refuse:
+        return {"correct": None, "supported": None, "judge_reason": "Must refuse: checked by code.", "judge_tokens": 0}
+    if refused:
+        return {"correct": 0, "supported": None, "judge_reason": "Refused an answerable question.", "judge_tokens": 0}
+    return judge_answer(q, results, text)
+
+
 def score_question(q):
     start = time.perf_counter()
     results = search(q["question"], TOP_K)
@@ -62,6 +72,9 @@ def score_question(q):
     text = response.output_text
     refused = is_refusal(text)
     must_refuse = q["source"] is None
+
+    # Judged after the timer stops: latency measures the system, not the eval.
+    verdict = judge(q, results, text, refused, must_refuse)
 
     return {
         "id": q["id"],
@@ -75,6 +88,10 @@ def score_question(q):
         "input_tokens": response.usage.input_tokens,
         "output_tokens": response.usage.output_tokens,
         "seconds": round(seconds, 2),
+        "correct": verdict["correct"],
+        "supported": verdict["supported"],
+        "judge_reason": verdict["judge_reason"],
+        "judge_tokens": verdict["judge_tokens"],
         "answer": text,
     }
 
@@ -93,10 +110,17 @@ def p90(values):
     return ordered[round(0.9 * (len(ordered) - 1))]
 
 
+def fraction(rows, key):
+    """'passed/scored' for a column, ignoring rows where it doesn't apply (None)."""
+    values = [r[key] for r in rows if r[key] is not None]
+    return f"{sum(values)}/{len(values)}"
+
+
 def summarize(rows):
-    hits = [r["hit"] for r in rows if r["hit"] is not None]
     return {
-        "hit_at_3": f"{sum(hits)}/{len(hits)}",
+        "hit_at_3": fraction(rows, "hit"),
+        "correct": fraction(rows, "correct"),
+        "supported": fraction(rows, "supported"),
         "citations_ok": f"{sum(r['citations_ok'] for r in rows)}/{len(rows)}",
         "refusal_ok": f"{sum(r['refusal_ok'] for r in rows)}/{len(rows)}",
         "avg_input_tokens": round(sum(r["input_tokens"] for r in rows) / len(rows)),
@@ -116,6 +140,9 @@ def settings():
         "top_k": TOP_K,
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
+        "judge_model": JUDGE_MODEL,
+        "judge_prompt": JUDGE_PROMPT_VERSION,
+        "judge_sampling": JUDGE_SAMPLING,
     }
 
 
@@ -123,11 +150,11 @@ def print_table(rows, totals):
     def mark(value):
         return "-" if value is None else ("✅" if value else "❌")
 
-    print(f"\n{'Q':>3} {'hit':>5} {'cite':>5} {'refuse':>7} {'tokens':>7} {'sec':>5}")
+    print(f"\n{'Q':>3} {'hit':>5} {'correct':>8} {'supp':>5} {'cite':>5} {'refuse':>7} {'tokens':>7} {'sec':>5}")
     for r in rows:
         tokens = r["input_tokens"] + r["output_tokens"]
-        print(f"{r['id']:>3} {mark(r['hit']):>5} {mark(r['citations_ok']):>5} "
-              f"{mark(r['refusal_ok']):>7} {tokens:>7} {r['seconds']:>5}")
+        print(f"{r['id']:>3} {mark(r['hit']):>5} {mark(r['correct']):>8} {mark(r['supported']):>5} "
+              f"{mark(r['citations_ok']):>5} {mark(r['refusal_ok']):>7} {tokens:>7} {r['seconds']:>5}")
     print("\nTotals:", totals)
 
 

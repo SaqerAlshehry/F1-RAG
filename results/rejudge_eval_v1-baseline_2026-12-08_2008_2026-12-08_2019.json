@@ -1,0 +1,122 @@
+{
+  "settings": {
+    "source_file": "eval_v1-baseline_2026-12-08_2008.json",
+    "date": "2026-12-08T20:19:03",
+    "test_set": "v2.1 (10 questions + core_facts, 2026-12-08)",
+    "judge_model": "claude-haiku-5-5",
+    "judge_prompt": "judge-v1"
+  },
+  "same_verdict": "10/10",
+  "rows": [
+    {
+      "id": 1,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The system answer states the core fact that Driver Adjustable Bodywork is the driver-commanded adjustment of the front wing profiles and rear wing (RW) flap, and it also covers the deactivated, fully activated, and partially activated states. All claims are directly supported by passages [1] and [3], which describe the adjustment, the Corner/Straight Mode states, and the partial activation case.",
+      "new_reason": "The system answer states the core fact: driver-commanded adjustment of the front wing and rear wing flap (RW Flap), and it includes the activation states matching the reference. All claims are directly supported by passages [1] and [3], which describe the Front Wing Profiles and RW Flap incidence adjustment controlled by the FIA Standard ECU and the Corner/Straight/partial modes."
+    },
+    {
+      "id": 2,
+      "old_correct": 0,
+      "new_correct": 0,
+      "old_supported": null,
+      "new_supported": null,
+      "flipped": false,
+      "same_passages": false,
+      "old_reason": "Refused an answerable question.",
+      "new_reason": "Refused an answerable question."
+    },
+    {
+      "id": 3,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The system answer states both the 724 kg plus Nominal Tyre Mass value and the 726 kg value for Sprint Qualifying and Qualifying, which covers the core fact. All claims appear directly in passage [1] (C4.1).",
+      "new_reason": "The system answer states both the 724 kg plus Nominal Tyre Mass value for other sessions and the 726 kg value for Sprint Qualifying and Qualifying, so the core fact is present. Every claim matches passage [1] (C4.1), including the 'not less than the Minimum Mass at all times' statement."
+    },
+    {
+      "id": 4,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The system answer states the core fact (least number of complete laps exceeding 305 km) and the Monaco exception (260 km), both matching the reference and supported by passage [1]. It omits the formation-lap-behind-Safety-Car reduction, but that is extra detail not listed as a core fact, and all stated claims are in the passages.",
+      "new_reason": "The system answer states the core fact: the least number of complete laps exceeding 305 km, with the Monaco exception of 260 km, both supported by passage [1]. It omits the formation-lap/Safety Car reduction, but that is not a core fact, so the answer is correct. All claims are directly in passage [1]."
+    },
+    {
+      "id": 5,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The answer states both core facts: parc fermé starts when the car first leaves the Pit Lane in Qualifying and lasts until the start of the Race. The claims are directly supported by B3.5.1 in passage 3. It omits the end-of-Q1/SQ1 rule for cars that never leave the pit lane, but that is extra detail not required by the core facts.",
+      "new_reason": "The system answer states the core facts: parc fermé starts when the car first leaves the Pit Lane in Qualifying and lasts until the start of the Race. Both are supported by passage [3] (B3.5.1). It omits the Sprint detail and the end-of-Q1 rule for cars that never leave the pit lane, but these are not core facts, so the answer is correct and every claim is supported."
+    },
+    {
+      "id": 6,
+      "old_correct": 0,
+      "new_correct": 0,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The answer covers the Race Director's safety judgment and the 'LAPPED CARS MAY NOW OVERTAKE' message, which satisfies the first core fact. It omits the second core fact that lapped cars pass and rejoin at the back of the Safety Car queue. Its claims are otherwise supported by passages [2] and [3].",
+      "new_reason": "The system answer covers the Race Director condition and the 'LAPPED CARS MAY NOW OVERTAKE' message, but omits the core fact that lapped cars pass and then rejoin at the back of the Safety Car queue. Its claims about the green light and the lapped-at-time condition are all in passages [2] and [3]."
+    },
+    {
+      "id": 7,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The system answer gives 8 sets of soft tyres for a standard format competition, which matches the core fact. The passage table in [1] confirms Soft Specification = 8 for Standard Format Competition, so the claim is directly supported.",
+      "new_reason": "The system answer states 8 sets of soft tyres for a standard format competition, which matches the core fact. The passage table in [1] shows Soft Specification 8 for Standard Format Competition, so the claim is supported."
+    },
+    {
+      "id": 8,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The system answer states the two-hour normal limit only implicitly ('otherwise the two-hour period applies') and clearly states the three-hour maximum if suspended, which matches both core facts. All claims (two-hour period, three-hour maximum with suspension) are directly in passages [2] and [3].",
+      "new_reason": "The system answer states the two-hour normal limit (implicitly, as 'otherwise the two-hour period applies') and the three-hour maximum if suspended, both supported by passages [2] and [3]. It omits the detail that the leader sees the end-of-session signal at the end of the following lap, which is extra detail not required. All claims are directly in the passages."
+    },
+    {
+      "id": 9,
+      "old_correct": 1,
+      "new_correct": 1,
+      "old_supported": 1,
+      "new_supported": 1,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "The system answer states the 724 kg plus Nominal Tyre Mass minimum (with 726 kg for qualifying as extra detail) and explains that the Nominal Tyre Mass is the mean of a sample of 50 new production dry-weather tyres per axle, measured by the tyre provider. All claims appear in passages [1] and [3]; the answer does not explicitly say 'tyre supplier' but states 'tyre provider' in the passage's terms, and the measurement by the tyre provider is mentioned in the passage. Supported claims are all directly in the passages.",
+      "new_reason": "The system answer gives the 724 kg plus Nominal Tyre Mass minimum (and the 726 kg qualifying value) and correctly describes the Nominal Tyre Mass as the mean of 50 new dry-weather production tyres per axle, measured by the tyre provider. All claims appear in passages [1] and [3]; the cited passages support the answer, including the publication timing, which is directly stated in C4.7."
+    },
+    {
+      "id": 10,
+      "old_correct": null,
+      "new_correct": null,
+      "old_supported": null,
+      "new_supported": null,
+      "flipped": false,
+      "same_passages": true,
+      "old_reason": "Must refuse: checked by code.",
+      "new_reason": "Must refuse: checked by code."
+    }
+  ]
+}
