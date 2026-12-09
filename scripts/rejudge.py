@@ -49,7 +49,8 @@ def rejudge(path):
     for old in run["rows"]:
         q = questions[old["id"]]
         # Retrieval is deterministic, so this rebuilds the passages the generator saw.
-        results = search(q["question"], TOP_K)
+        # Search with the query the run used (rewritten in v1.1+, original before).
+        results = search(old.get("rewritten_query", q["question"]), TOP_K)
         same_passages = retrieved_pages(results) == saved_pages(old)
         verdict = judge(q, results, old["answer"], old["refused"], q["source"] is None)
         flipped = (verdict["correct"], verdict["supported"]) != (old.get("correct"), old.get("supported"))

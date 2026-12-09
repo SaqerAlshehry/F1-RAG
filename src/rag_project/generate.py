@@ -1,5 +1,6 @@
 from rag_project.config import CHAT_MODEL, TOP_K, client
 from rag_project.retrieve import search
+from rag_project.rewrite import rewrite
 
 INSTRUCTIONS = """You answer questions about the FIA 2026 Formula 1 regulations.
 Use ONLY the numbered passages you are given. Do not use outside knowledge.
@@ -26,8 +27,9 @@ def generate(question, results):
 
 
 def answer(question, k=TOP_K):
-    results = search(question, k)
-    response = generate(question, results)
+    query = rewrite(question)
+    results = search(query, k)
+    response = generate(query, results)
 
     # Sources come from retrieval, never from the model.
     sources = []

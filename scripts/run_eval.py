@@ -17,8 +17,9 @@ from rag_project.config import CHAT_MODEL, CHUNK_OVERLAP, CHUNK_SIZE, DATA, EMBE
 from rag_project.generate import generate
 from rag_project.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, JUDGE_SAMPLING, judge_answer
 from rag_project.retrieve import search
+from rag_project.rewrite import REWRITER_VERSION, rewrite
 
-RUN_LABEL = "v1-baseline"
+RUN_LABEL = "v1.1-glossary"
 TEST_SET_VERSION = "v2.1 (10 questions + core_facts, 2026-12-08)"
 QUESTIONS_FILE = DATA / "test_questions.json"
 RESULTS_DIR = ROOT / "results"
@@ -65,8 +66,9 @@ def judge(q, results, text, refused, must_refuse):
 
 def score_question(q):
     start = time.perf_counter()
-    results = search(q["question"], TOP_K)
-    response = generate(q["question"], results)
+    query = rewrite(q["question"])
+    results = search(query, TOP_K)
+    response = generate(query, results)
     seconds = time.perf_counter() - start
 
     text = response.output_text
@@ -80,6 +82,7 @@ def score_question(q):
         "id": q["id"],
         "type": q["type"],
         "question": q["question"],
+        "rewritten_query": query,
         "hit": is_hit(results, q),
         "retrieved": [f"{c['source']} p.{c['page']} ({s:.3f})" for s, c in results],
         "citations_ok": check_citations(text, TOP_K),
@@ -140,6 +143,7 @@ def settings():
         "top_k": TOP_K,
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
+        "rewriter": REWRITER_VERSION,
         "judge_model": JUDGE_MODEL,
         "judge_prompt": JUDGE_PROMPT_VERSION,
         "judge_sampling": JUDGE_SAMPLING,
