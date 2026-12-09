@@ -33,9 +33,10 @@ The pipeline is built by hand, without RAG frameworks or a vector database, so e
 
 **Querying (per question)**
 
-5. **Retrieve**: embed the question with the same model and score it against every chunk with a dot product. The vectors are normalised, so this equals cosine similarity. Keep the top 3.
-6. **Generate**: send the numbered passages and the question to `gpt-5.4-mini` with instructions to answer **only** from the passages, cite them as `[n]`, and say *"I couldn't find this in the regulations."* when the answer isn't there.
-7. **Cite**: the sources come from the retrieval results, never from the model, so page numbers can't be invented.
+5. **Rewrite**: if the question uses a term from a small glossary (for example "DRS"), add the official term after it: *"What is DRS (Driver Adjustable Bodywork)?"*. Other questions are unchanged.
+6. **Retrieve**: embed the query with the same model and score it against every chunk with a dot product. The vectors are normalised, so this equals cosine similarity. Keep the top 3.
+7. **Generate**: send the numbered passages and the query to `gpt-5.4-mini` with instructions to answer **only** from the passages, cite them as `[n]`, and say *"I couldn't find this in the regulations."* when the answer isn't there.
+8. **Cite**: the sources come from the retrieval results, never from the model, so page numbers can't be invented.
 
 ## Design decisions
 
@@ -47,6 +48,7 @@ The pipeline is built by hand, without RAG frameworks or a vector database, so e
 | Chunk overlap | A sentence cut at a chunk boundary still appears whole in the neighbouring chunk. |
 | Pinned model snapshot (`gpt-5.4-mini-2026-03-17`) | Evaluation results stay comparable over time. |
 | No framework or vector DB | At ~1,000 chunks, exact search with NumPy is fast enough, and every step stays easy to inspect and measure. |
+| Glossary rewrite that adds terms instead of replacing them | Fixes a known vocabulary gap for free and deterministically, while keeping the user's own words. The generator sees the same query, so it can connect the user's term to the official one. |
 | Retrieval and generation as separate functions | The evaluation can check what was retrieved and read token usage from the same run that produced the answer. |
 
 ## Project structure
@@ -62,6 +64,7 @@ src/rag_project/
   config.py                    paths, model names, chunk size, top-k
   ingest.py                    load → clean → chunk
   index.py                     embed chunks
+  rewrite.py                   glossary query rewriting
   retrieve.py                  search()
   generate.py                  build_context() + generate() + answer()
   judge.py                     AI judge: correct + supported per answer
@@ -151,11 +154,28 @@ Baseline (v1), scored with `judge-v1`:
 - **Lapped cars under the Safety Car** retrieves the right pages but the answer leaves out a core fact (lapped cars rejoin at the back of the queue). Retrieval worked; generation was incomplete.
 - No answer contained a claim that the passages don't support.
 
-Full runs: [`results/eval_v1-baseline_2026-12-08_2008.json`](results/eval_v1-baseline_2026-12-08_2008.json) · consistency check: [`results/rejudge_eval_v1-baseline_2026-12-08_2008_2026-12-08_2019.json`](results/rejudge_eval_v1-baseline_2026-12-08_2008_2026-12-08_2019.json) · first run without the judge: [`results/eval_v1-baseline_2026-12-05_1845.json`](results/eval_v1-baseline_2026-12-05_1845.json)
+### Experiments
+
+One change per version, scored with the same frozen `judge-v1` and test set v2.1, and compared per question.
+
+| Version | Change | hit@3 | Correct | Supported | Refusal | P90 |
+|---|---|---|---|---|---|---|
+| v1 | Baseline | 8/9 | 7/9 | 8/8 | 9/10 | 4.0 s |
+| v1.1 | Glossary query rewriting (DRS → Driver Adjustable Bodywork) | **9/9** | 7/9 | **9/9** | **10/10** | 6.6 s |
+
+v1.1 per question:
+- **"What is DRS?"** is now retrieved (p. 63) and answered correctly. This was the only question the glossary changed.
+- **Longest race duration** went from correct to incorrect: the answer gave the 3-hour maximum but left out the normal 2-hour limit. Its query, retrieved pages and prompt were identical to v1, so this is generator sampling variance, not an effect of the change.
+- **Lapped cars under the Safety Car** is still incomplete, as in v1.
+- The higher P90 comes from API response times: the slowest question (8.1 s) was not rewritten, and the rewrite itself is a local text substitution.
+
+Both remaining failures have the right passages but an incomplete answer, which points to the generation prompt as the next change.
+
+Full runs: [`results/eval_v1.1-glossary_2026-12-09_1234.json`](results/eval_v1.1-glossary_2026-12-09_1234.json) · [`results/eval_v1-baseline_2026-12-08_2008.json`](results/eval_v1-baseline_2026-12-08_2008.json) · consistency check: [`results/rejudge_eval_v1-baseline_2026-12-08_2008_2026-12-08_2019.json`](results/rejudge_eval_v1-baseline_2026-12-08_2008_2026-12-08_2019.json) · first run without the judge: [`results/eval_v1-baseline_2026-12-05_1845.json`](results/eval_v1-baseline_2026-12-05_1845.json)
 
 ## Known limitations
 
-- **Vocabulary mismatch.** "What is DRS?" retrieves unrelated chunks (flat similarity scores, about 0.4) because "DRS" appears nowhere in the 2026 rules. The system correctly refuses instead of answering from memory, but it doesn't find the answer that does exist (Sporting B7.1, p. 63).
+- **Vocabulary mismatch.** "DRS" appears nowhere in the 2026 rules, so without help it retrieves unrelated chunks. The glossary fixes this only for terms it lists, and its one entry was added after seeing that failure, so the evaluation set can't show how well it generalises; new questions are needed for that. The link "DRS = Driver Adjustable Bodywork" comes from the glossary rather than the passages, and the judge still scored that answer as supported.
 - **Version trap.** An appendix repeats some articles with approved changes for **2027**, so retrieval can return the wrong year's rule (seen in the evaluation: the 2027 version of the race-duration article ranked first).
 - **Page-break splits.** Chunking per page cuts rules that continue onto the next page.
 - **Tables.** Text extraction keeps table values but separates them from their column headers, so table answers can be incomplete.
