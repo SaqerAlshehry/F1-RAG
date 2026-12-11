@@ -16,7 +16,7 @@ JUDGE_PROMPT_VERSION = "judge-v1"
 # Current Claude models do not accept sampling parameters (temperature, top_p, top_k),
 # so consistency comes from the rubric, core facts and examples, and is checked by re-running.
 JUDGE_SAMPLING = "API default (sampling parameters not supported)"
-JUDGE_MAX_TOKENS = 500
+JUDGE_MAX_TOKENS = 2000
 
 judge_client = Anthropic()
 

@@ -2,11 +2,21 @@ from rag_project.config import CHAT_MODEL, TOP_K, client
 from rag_project.retrieve import search
 from rag_project.rewrite import rewrite
 
-INSTRUCTIONS = """You answer questions about the FIA 2026 Formula 1 regulations.
+_BASE_RULES = """You answer questions about the FIA 2026 Formula 1 regulations.
 Use ONLY the numbered passages you are given. Do not use outside knowledge.
 After each fact, cite the passage number in brackets, like [1] or [2].
 If the passages do not contain the answer, say exactly: "I couldn't find this in the regulations."
-Keep the answer short and clear."""
+"""
+
+# Generator prompt versions. GENERATOR_PROMPT_VERSION selects the one in use
+# and is logged with every evaluation run.
+PROMPTS = {
+    "gen-v1": _BASE_RULES + "Keep the answer short and clear.",
+    "gen-v2": _BASE_RULES
+    + "Answer every part of the question, and include any conditions, exceptions or limits "
+    "stated in the passages. Keep the answer concise and clear.",
+}
+GENERATOR_PROMPT_VERSION = "gen-v2"
 
 
 def build_context(results):
@@ -21,7 +31,7 @@ def generate(question, results):
     context = build_context(results)
     return client.responses.create(
         model=CHAT_MODEL,
-        instructions=INSTRUCTIONS,
+        instructions=PROMPTS[GENERATOR_PROMPT_VERSION],
         input=f"Passages:\n{context}\nQuestion: {question}",
     )
 

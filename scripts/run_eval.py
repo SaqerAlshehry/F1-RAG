@@ -14,12 +14,12 @@ import time
 from datetime import datetime
 
 from rag_project.config import CHAT_MODEL, CHUNK_OVERLAP, CHUNK_SIZE, DATA, EMBED_MODEL, ROOT, TOP_K
-from rag_project.generate import generate
+from rag_project.generate import GENERATOR_PROMPT_VERSION, generate
 from rag_project.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, JUDGE_SAMPLING, judge_answer
 from rag_project.retrieve import search
 from rag_project.rewrite import REWRITER_VERSION, rewrite
 
-RUN_LABEL = "v1.1-glossary"
+RUN_LABEL = "v1.2-gen-v2"
 TEST_SET_VERSION = "v2.1 (10 questions + core_facts, 2026-12-08)"
 QUESTIONS_FILE = DATA / "test_questions.json"
 RESULTS_DIR = ROOT / "results"
@@ -144,6 +144,7 @@ def settings():
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
         "rewriter": REWRITER_VERSION,
+        "generator_prompt": GENERATOR_PROMPT_VERSION,
         "judge_model": JUDGE_MODEL,
         "judge_prompt": JUDGE_PROMPT_VERSION,
         "judge_sampling": JUDGE_SAMPLING,
