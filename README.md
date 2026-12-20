@@ -108,7 +108,7 @@ One change per version, scored with the same test set and the same frozen judge.
 
 - **v1.1** fixed "What is DRS?". The term appears nowhere in the 2026 rules, so the baseline retrieved the wrong chunks and refused. (Correct stayed at 7/9 because another answer dropped a detail through sampling variance.)
 - **v1.2** fixed incomplete answers. The prompt's "keep the answer short" became "answer every part of the question… concise and clear" (versions `gen-v1` and `gen-v2` in [`generate.py`](src/rag_project/generate.py)). Answers grew from ~47 to ~77 output tokens.
-- **Still failing:** the lapped-cars answer misses one rule that continues on the next page (see page-break splits below).
+- **Still failing:** the lapped-cars answer misses its second condition. The rule continues onto the next page, so that part starts a chunk with no heading (likely cause; chunk ids aren't logged to confirm it).
 - No answer made a claim the passages don't support, and the out-of-scope question was refused in every version.
 
 ## Known limitations
@@ -116,5 +116,6 @@ One change per version, scored with the same test set and the same frozen judge.
 - **Glossary coverage.** It only fixes the terms it lists, and its one entry came from a failure seen in the test set, so new questions are needed to show it generalises.
 - **2027 appendix.** Some articles are repeated with the approved 2027 changes, so retrieval can return the wrong year's rule.
 - **Page breaks and tables.** Per-page chunks cut rules that cross pages, and tables lose their column headers.
+- **Chunk ids not logged.** Results record page and score only, so two chunks from the same page can't be told apart.
 - **Small test set.** With 10 questions, only large differences between versions are meaningful.
 - **One judge, default sampling.** Scores come from one model with a written rubric, and generator answers vary slightly between runs.
